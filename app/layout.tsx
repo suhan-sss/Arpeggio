@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+// --- 1. IMPORT THE CURSOR FILES ---
+import { CursorProvider } from "@/context/CursorContext";
+import Cursor from "@/components/Cursor";
+
+import SmoothScroll from "@/components/SmoothScroll"; 
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -25,9 +31,24 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      suppressHydrationWarning
+        // --- CHANGE 1: 'cursor-none' -> 'md:cursor-none' ---
+        // This means: "On Mobile, show normal system cursor. On Desktop (md+), hide it."
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-black md:cursor-none`}
       >
-        {children}
+        <SmoothScroll>
+        <CursorProvider>
+          
+          {/* --- CHANGE 2: Wrap Cursor in 'hidden md:block' --- */}
+          {/* This means: "Hide this component on Mobile. Show it block-style on Desktop." */}
+          <div className="hidden md:block">
+            <Cursor />
+          </div>
+
+          {children}
+          
+        </CursorProvider>
+        </SmoothScroll>
       </body>
     </html>
   );
